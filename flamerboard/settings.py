@@ -131,3 +131,6 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Get rid of warning
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
