@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>FlamerBoard</h1>
+<p>{{ fire_count }} fires, {{ flame_count }} flames.</p>
+
+<ul class="blazes">
+  {% for blaze in blazes %}
+    <li>
+      <a href="{% url 'blaze' blaze.id %}">{{ blaze.name }}</a>
+      <p>{{ blaze.description }}</p>
+    </li>
+  {% empty %}
+    <li>No blazes yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
