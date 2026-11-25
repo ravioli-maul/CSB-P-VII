@@ -8,7 +8,26 @@ body {
 }
 
 header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
   margin-bottom: 2rem;
+}
+
+header nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+header form {
+  margin: 0;
+}
+
+.messages {
+  padding-left: 1.2rem;
+  color: #9a3412;
 }
 
 header a {

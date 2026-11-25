@@ -9,7 +9,26 @@
 <body>
   <header>
     <a href="{% url 'index' %}">FlamerBoard</a>
+    <nav>
+      {% if current_flamer %}
+        <span>{{ current_flamer.username }}{% if current_flamer.is_admin %} (admin){% endif %}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </nav>
   </header>
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
   <main>
     {% block content %}{% endblock %}
   </main>
