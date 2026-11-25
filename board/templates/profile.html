@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{{ flamer.username }} — FlamerBoard{% endblock %}
+
+{% block content %}
+<h1>{{ flamer.username }}{% if flamer.is_admin %} (admin){% endif %}</h1>
+
+{% if not can_see %}
+  <p>This profile is hidden.</p>
+{% else %}
+  {% if profile.profile_image %}
+    <p><img src="{{ profile.profile_image }}" alt=""></p>
+  {% endif %}
+  <p>{{ profile.real_name }}</p>
+  <p>{{ profile.contact_info }}</p>
+  <p>{{ profile.about_me }}</p>
+
+  <h2>Recent fires</h2>
+  <ul>
+    {% for fire in latest_fires %}
+      <li><a href="{% url 'fire' fire.id %}">{{ fire.subject }}</a></li>
+    {% empty %}
+      <li>No fires yet.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% if can_edit %}
+  <h2>Edit profile</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="flamer_id" value="{{ flamer.id }}">
+    <p><label>Real name <input name="real_name" value="{{ profile.real_name }}"></label></p>
+    <p><label>Contact <input name="contact_info" value="{{ profile.contact_info }}"></label></p>
+    <p><label>About <textarea name="about_me" rows="4">{{ profile.about_me }}</textarea></label></p>
+    <p><label>Image URL <input name="profile_image" value="{{ profile.profile_image }}"></label></p>
+    <p><label><input type="checkbox" name="is_hidden" {% if profile.is_hidden %}checked{% endif %}> Hide this profile</label></p>
+    <button type="submit">Save</button>
+  </form>
+{% endif %}
+{% endblock %}

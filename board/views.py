@@ -58,12 +58,46 @@ def blaze(request, blaze_id):
 
 
 @login_required
+def new_fire(request):
+    blazes = Blaze.objects.filter(hidden=False).order_by('name')
+    if request.method == 'POST':
+        subject = request.POST.get('subject', '').strip()
+        content = request.POST.get('content', '').strip()
+        blaze = Blaze.objects.filter(
+            id=request.POST.get('blaze_id'),
+            hidden=False,
+        ).first()
+        if not subject or not content or blaze is None:
+            messages.error(request, 'A fire needs a blaze, a topic and a first flame.')
+        else:
+            me = current_flamer(request)
+            fire = Fire.objects.create(subject=subject, blaze=blaze, created_by=me)
+            Flame.objects.create(content=content, fire=fire, created_by=me)
+            return redirect('fire', fire_id=fire.id)
+    return render(request, 'new_fire.html', {
+        'blazes': blazes,
+        'selected': request.GET.get('blaze', ''),
+    })
+
+
+@login_required
 def fire(request, fire_id):
     fire = get_object_or_404(
         Fire.objects.select_related('blaze', 'created_by'),
         id=fire_id,
         hidden=False,
     )
+    if request.method == 'POST':
+        content = request.POST.get('content', '').strip()
+        if not content:
+            messages.error(request, 'A flame needs content.')
+        else:
+            Flame.objects.create(
+                content=content,
+                fire=fire,
+                created_by=current_flamer(request),
+            )
+            return redirect('fire', fire_id=fire.id)
     flames = (
         Flame.objects.filter(fire=fire, hidden=False)
         .select_related('created_by')
@@ -73,6 +107,47 @@ def fire(request, fire_id):
         'fire': fire,
         'flames': flames,
     })
+
+
+@login_required
+def profile(request, username):
+    flamer = get_object_or_404(Flamer, username=username)
+    profile_row = Profile.objects.filter(flamer=flamer).first()
+    if profile_row is None:
+        profile_row = Profile.objects.create(flamer=flamer)
+
+    me = current_flamer(request)
+    if request.method == 'POST':
+        target_id = request.POST.get('flamer_id')
+
+        me = Flamer.objects.filter(pk=request.session.get('user_id')).first()
+        if me is None:
+            return redirect('login')
+        if str(target_id) != str(me.id) and not me.is_admin:
+            messages.error(request, 'You are not allowed to edit this profile.')
+            return redirect('profile', username=me.username)
+
+        target = get_object_or_404(Profile, flamer_id=target_id)
+        target.real_name = request.POST.get('real_name', '').strip()
+        target.contact_info = request.POST.get('contact_info', '').strip()
+        target.about_me = request.POST.get('about_me', '').strip()
+        target.profile_image = request.POST.get('profile_image', '').strip()
+        target.is_hidden = request.POST.get('is_hidden') == 'on'
+        target.save()
+        messages.success(request, 'Profile saved.')
+        return redirect('profile', username=target.flamer.username)
+
+    can_see = (not profile_row.is_hidden) or me.id == flamer.id or me.is_admin
+    can_edit = me.id == flamer.id or me.is_admin
+    latest_fires = Fire.objects.filter(created_by=flamer, hidden=False).order_by('-created_at')[:5]
+    return render(request, 'profile.html', {
+        'flamer': flamer,
+        'profile': profile_row,
+        'can_see': can_see,
+        'can_edit': can_edit,
+        'latest_fires': latest_fires,
+    })
+
 
 
 def register(request):

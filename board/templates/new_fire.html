@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Start a fire — FlamerBoard{% endblock %}
+
+{% block content %}
+<h1>Start a fire</h1>
+<form method="post">
+  {% csrf_token %}
+  <p>
+    <label>Blaze
+      <select name="blaze_id" required>
+        {% for blaze in blazes %}
+          <option value="{{ blaze.id }}" {% if selected == blaze.id|stringformat:"s" %}selected{% endif %}>{{ blaze.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </p>
+  <p><label>Subject <input name="subject" required></label></p>
+  <p><label>First flame <textarea name="content" rows="5" required></textarea></label></p>
+  <button type="submit">Start</button>
+</form>
+{% endblock %}

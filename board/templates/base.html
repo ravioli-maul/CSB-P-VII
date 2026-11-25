@@ -11,7 +11,7 @@
     <a href="{% url 'index' %}">FlamerBoard</a>
     <nav>
       {% if current_flamer %}
-        <span>{{ current_flamer.username }}{% if current_flamer.is_admin %} (admin){% endif %}</span>
+        <a href="{% url 'profile' current_flamer.username %}">{{ current_flamer.username }}</a>{% if current_flamer.is_admin %} (admin){% endif %}
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
           <button type="submit">Log out</button>

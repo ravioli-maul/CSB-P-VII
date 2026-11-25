@@ -6,15 +6,22 @@
 <h1>{{ fire.subject }}</h1>
 <p class="meta">
   in <a href="{% url 'blaze' fire.blaze_id %}">{{ fire.blaze.name }}</a>,
-  started by {{ fire.created_by.username }}
+  started by <a href="{% url 'profile' fire.created_by.username %}">{{ fire.created_by.username }}</a>
 </p>
 
 {% for flame in flames %}
   <article class="flame">
     <p>{{ flame.content }}</p>
-    <p class="meta">{{ flame.created_by.username }}, {{ flame.created_at|date:"Y-m-d H:i" }}</p>
+    <p class="meta"><a href="{% url 'profile' flame.created_by.username %}">{{ flame.created_by.username }}</a>, {{ flame.created_at|date:"Y-m-d H:i" }}</p>
   </article>
 {% empty %}
   <p>No flames yet.</p>
 {% endfor %}
+
+<h2>Add a flame</h2>
+<form method="post">
+  {% csrf_token %}
+  <p><textarea name="content" rows="4" required></textarea></p>
+  <button type="submit">Post</button>
+</form>
 {% endblock %}
