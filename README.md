@@ -1,42 +1,51 @@
 # FlamerBoard
 
-FlamerBoard (formerly TSoHa-app) is a discussion forum application. This is the first full release, some functionality is still in development. The app has reached basic working status, but needs more development to be fully functional.
-This application was recently rebranded after an extensive focus group survey. The new name reflects better the expected nature of semi-anonymous discussions on the Internet.
+FlamerBoard is a small discussion forum. This repository is a port of my TSoHa-course 2023 Flask app to Django. The old Flask files are kept under `old/` for the database shape and the sample posts. The running app does not use them.
+The purpose of this app is to showcase 5 OWASP 2021 security flaws in a live app, and also their fixes in code. The app and related report is work for UH CSB course and not intended for use. DO NOT USE unless you are on the course.
 
-## Implemented functionality
-The first full release is expected to include these mandatory features. The full implementation and instructions are still not ready.
-+ User accounts. Users must register an account and log in to read or write posts.
-+ User profiles
-+ Image support for user profiles
-+ Account management. Users are able to edit their profile information and hide profile. 
-+ Administrator accounts that have ability to change user profile information and edit or delete/hide discussion threads (These are called Fires).
-+ Grouping Fires in categories (Blazes); administrators can create Blazes.
-+ Fires: users can start new Fires by writing a Flame with a new Fire subject. Fires are grouped into Blazes.
-+ Replies (Flames)  are grouped by Fire.
+## Features
 
+- Register, log in and log out. Reading and posting require a login.
+- The first account created in an empty database is an admin. `seed` already creates one.
+- Profiles: real name, contact info, about text, and a profile image stored as a URL. A user can edit their own profile and hide it. An admin can edit any profile.
+- Blazes are the categories. An admin can create them.
+- Fires are the topics. A user starts one with a subject and a first flame.
+- Flames are the replies under a fire.
+- Lists for all fires and for the fires you started.
+- Admin management at `/manage/`: hide and unhide fires, flames and profiles.
 
-## Future functionality
-These features will be implemented in later releases
-+ Delete/close account
-+ Image support for messages - likely not in the first release.
-+ Full edit support for Fires and Flames.
-+ Keyword search functionality for messages
+Django's own admin site is still at `/admin/`. That is separate from the forum accounts. You do not need it to use FlamerBoard.
 
-## Development status 22 OCT 2023
-+ Database working in full 1st release status
-+ Fly.io deployment working. See: https://flamerboard.fly.dev/
-Local development and Fly.io deployment have a minor configuration difference. Make sure you choose the correct app.config['SQLALCHEMY_DATABASE_URI'] in app.py.
-+ Fly.io testing credentials are in database schema
-+ Core functions have been implemented
-+ Templates are working.
-+ Image support for user profiles is ready. Images are stored as URLs.
-+ Database schema includes a few test accounts.
-+ Included are createdb.sh and loremIpsum.sql for testing.
-+ Admin interface is partially implemented. Missing are functionality to lock and unlock user access and edit Blazes/Fires/Flames. Hide/unhide works.
+## Development status 25 Nov 2026
 
-## Local install & run instructions
-+ Follow the process outlined in the course material:
-+ python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
-+ create database and tables from schema.sql, optionally populate with loremIpsum.sql
-+ Set environment variables DATABASE_URL and SECRET_KEY
-+ flask run
+- Ported from Flask and Postgres to Django 6.1 and SQLite.
+- The tables match `old/schema.sql`: Flamers, Profiles, Blazes, Fires, Flames.
+- Sample users and posts from `old/loremIpsum.sql` are loaded by `python3 manage.py seed`.
+- Passwords are stored with Django's password hasher. The old Werkzeug hashes in `old/loremIpsum.sql` are not used.
+- Hide and unhide works for fires, flames and profiles.
+- `old/createdb.sh` is the old Postgres setup. Do not run it for this app.
+- Anything in `old/` is old, duh. Not needed for this app.
+
+## Local install and run
+
+Python 3.12 or newer is required.
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python3 manage.py migrate
+python3 manage.py seed
+python3 manage.py runserver
+```
+
+Open http://127.0.0.1:8000/ and log in.
+
+Seed accounts:
+
+- AdminFlamer / password
+- RegularFlamer / 123456
+- AnotherFlamer / abcdef
+- 4rthFlamer / asdfgh
+
+`seed` deletes the forum rows and loads them again.
