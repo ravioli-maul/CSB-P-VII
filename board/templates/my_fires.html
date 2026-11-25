@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}My fires — FlamerBoard{% endblock %}
+
+{% block content %}
+<h1>My fires</h1>
+<ul class="fires">
+  {% for fire in fires %}
+    <li>
+      <a href="{% url 'fire' fire.id %}">{{ fire.subject }}</a>
+      <span class="meta">in <a href="{% url 'blaze' fire.blaze_id %}">{{ fire.blaze.name }}</a></span>
+    </li>
+  {% empty %}
+    <li>You have not started a fire yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Manage flamers — FlamerBoard{% endblock %}
+
+{% block content %}
+<h1>Manage flamers</h1>
+<table>
+  <tr>
+    <th>Flamer</th>
+    <th>Profile</th>
+    <th></th>
+  </tr>
+  {% for row in rows %}
+    <tr>
+      <td><a href="{% url 'profile' row.flamer.username %}">{{ row.flamer.username }}</a></td>
+      <td>{% if row.hidden %}Hidden{% else %}Visible{% endif %}</td>
+      <td>
+        <form method="post" action="{% url 'set_profile_hidden' row.flamer.id %}">
+          {% csrf_token %}
+          {% if row.hidden %}
+            <input type="hidden" name="hidden" value="0">
+            <button type="submit">Unhide</button>
+          {% else %}
+            <input type="hidden" name="hidden" value="1">
+            <button type="submit">Hide</button>
+          {% endif %}
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

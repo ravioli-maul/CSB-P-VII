@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Manage — FlamerBoard{% endblock %}
+
+{% block content %}
+<h1>Manage</h1>
+<ul>
+  <li><a href="{% url 'create_blaze' %}">Create a blaze</a></li>
+  <li><a href="{% url 'manage_fires' %}">Manage fires</a></li>
+  <li><a href="{% url 'manage_flamers' %}">Manage flamers</a></li>
+</ul>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Flames in {{ fire.subject }} — FlamerBoard{% endblock %}
+
+{% block content %}
+<h1>Flames in {{ fire.subject }}</h1>
+<p><a href="{% url 'manage_fires' %}">Back to fires</a></p>
+<table>
+  <tr>
+    <th>Flame</th>
+    <th>Status</th>
+    <th></th>
+  </tr>
+  {% for flame in flames %}
+    <tr>
+      <td>
+        {{ flame.content }}
+        <div class="meta">{{ flame.created_by.username }}</div>
+      </td>
+      <td>{% if flame.hidden %}Hidden{% else %}Active{% endif %}</td>
+      <td>
+        <form method="post" action="{% url 'set_flame_hidden' flame.id %}">
+          {% csrf_token %}
+          {% if flame.hidden %}
+            <input type="hidden" name="hidden" value="0">
+            <button type="submit">Unhide</button>
+          {% else %}
+            <input type="hidden" name="hidden" value="1">
+            <button type="submit">Hide</button>
+          {% endif %}
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

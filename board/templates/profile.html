@@ -4,6 +4,7 @@
 
 {% block content %}
 <h1>{{ flamer.username }}{% if flamer.is_admin %} (admin){% endif %}</h1>
+<p class="meta">{{ flame_count }} flames</p>
 
 {% if not can_see %}
   <p>This profile is hidden.</p>
