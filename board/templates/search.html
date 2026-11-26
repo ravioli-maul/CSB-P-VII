@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Search — FlamerBoard{% endblock %}
+
+{% block content %}
+<h1>Search fires</h1>
+<form method="get">
+  <p><label>Subject <input name="q" value="{{ query }}"></label></p>
+  <button type="submit">Search</button>
+</form>
+<ul>
+  {% for fire in fires %}
+    <li><a href="{% url 'fire' fire.0 %}">{{ fire.1 }}</a></li>
+  {% empty %}
+    {% if query %}<li>No fires matched.</li>{% endif %}
+  {% endfor %}
+</ul>
+{% endblock %}

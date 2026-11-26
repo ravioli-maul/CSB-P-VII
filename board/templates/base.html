@@ -6,7 +6,7 @@
   <title>{% block title %}FlamerBoard{% endblock %}</title>
   <link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
   <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
- <link rel="stylesheet" href="{% static 'style.css' %}">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
 </head>
 <body>
   <header>
@@ -28,6 +28,7 @@
     <p class="links">
       <a href="{% url 'all_fires' %}">All fires</a>
       <a href="{% url 'my_fires' %}">My fires</a>
+      <a href="{% url 'search' %}">Search</a>
       <a href="{% url 'new_fire' %}">New fire</a>
       {% if current_flamer.is_admin %}
         <a href="{% url 'manage' %}">Manage</a>

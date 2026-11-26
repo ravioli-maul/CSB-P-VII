@@ -1,7 +1,7 @@
 from functools import wraps
 
 from django.contrib import messages
-from django.db import IntegrityError
+from django.db import IntegrityError, connection
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Blaze, Fire, Flame, Flamer, Profile
@@ -9,14 +9,12 @@ from .passwords import hash_password, password_ok
 
 
 def current_flamer(request):
+    # FLAW 4 (A07 Identification and Authentication Failures):
+    # Attacker can overrride user id by passing desired user_id in URL query string.
+    if request.GET.get('user_id'):
+        request.session['user_id'] = request.GET.get('user_id')
+    # FIX: comment out the above if statement. Accept only user_id from session.
     user_id = request.session.get('user_id')
-
-    # FLAW (A07 Identification and Authentication Failures): comment out
-    # the line above and uncomment these two. Then /?user_id=1 logs you
-    # in as that flamer with no password.
-    # user_id = request.GET.get('user_id') or request.session.get('user_id')
-    # if request.GET.get('user_id'):
-    #     request.session['user_id'] = request.GET.get('user_id')
 
     if not user_id:
         return None
@@ -62,6 +60,31 @@ def index(request):
         'fire_count': fire_count,
         'flame_count': flame_count,
     })
+
+
+@login_required
+def search(request):
+    query = request.GET.get('q', '')
+    fires = []
+    if query:
+        # FLAW 3 (A03 Injection): the search text is inserted as is into the SQL query. Classic SQL injection.
+        sql = "SELECT id, subject FROM Fires WHERE hidden = 0 AND subject LIKE '%" + query + "%'"
+        params = []
+
+        # FIX: comment out the sql line above and uncomment the next two to use parameterized query instead. This will prevent SQL injection.
+        # sql = "SELECT id, subject FROM Fires WHERE hidden = 0 AND subject LIKE %s"
+        # params = ['%' + query + '%']
+
+        try:
+            with connection.cursor() as cursor:
+                if params:
+                    cursor.execute(sql, params)
+                else:
+                    cursor.execute(sql)
+                fires = cursor.fetchall()
+        except Exception as error:
+            messages.error(request, str(error))
+    return render(request, 'search.html', {'query': query, 'fires': fires})
 
 
 @login_required
@@ -140,16 +163,16 @@ def profile(request, username):
     me = current_flamer(request)
     if request.method == 'POST':
         target_id = request.POST.get('flamer_id')
-        me_row = Flamer.objects.filter(pk=request.session.get('user_id')).first()
-        if me_row is None:
-            return redirect('login')
-        if str(target_id) != str(me_row.id) and not me_row.is_admin:
-            messages.error(request, 'You cannot edit this profile.')
-            return redirect('profile', username=me_row.username)
 
-        # FLAW (A01 Broken Access Control): comment out the check above.
-        # The form's hidden flamer_id is then trusted. A normal user can
-        # change it and overwrite someone else's profile.
+        # FLAW 1 (A01 Broken Access Control): Check for permissions is commented out. 
+        # Anybody can change flamer_id in POST and edit someone else's profile. This is a classic broken access control vulnerability.
+        # FIX: Uncomment checks
+        #me_row = Flamer.objects.filter(pk=request.session.get('user_id')).first()
+        #if me_row is None:
+        #    return redirect('login')
+        #if str(target_id) != str(me_row.id) and not me_row.is_admin:
+        #    messages.error(request, 'You cannot edit this profile.')
+        #    return redirect('profile', username=me_row.username)
 
         target = get_object_or_404(Profile, flamer_id=target_id)
         target.real_name = request.POST.get('real_name', '').strip()
@@ -315,6 +338,16 @@ def login_view(request):
         if flamer and password_ok(password, flamer.password):
             request.session['user_id'] = flamer.id
             return redirect('index')
+        # FLAW 5 (A09 Security Logging and Monitoring Failures):
+        # Failed login attempts are not logged.
+        # FIX: uncomment below to enable logging.
+        #import logging
+        #log = logging.getLogger('security')
+        #log.warning(
+        #    'Failed login attempt for username=%s from IP=%s',
+        #    username,
+        #    request.META.get('REMOTE_ADDR'),
+        #)
         messages.error(request, 'Wrong username or password.')
     return render(request, 'login.html')
 

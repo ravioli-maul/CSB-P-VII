@@ -7,6 +7,7 @@ urlpatterns = [
     path('blaze/<int:blaze_id>/', views.blaze, name='blaze'),
     path('fires/', views.all_fires, name='all_fires'),
     path('my-fires/', views.my_fires, name='my_fires'),
+    path('search/', views.search, name='search'),
     path('fire/new/', views.new_fire, name='new_fire'),
     path('fire/<int:fire_id>/', views.fire, name='fire'),
     path('profile/<str:username>/', views.profile, name='profile'),
