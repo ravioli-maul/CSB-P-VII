@@ -18,7 +18,7 @@ def password_ok(raw_password, stored):
     # FLAW 2, same change as hash_password. Fix both at same time.
     ok = hashlib.md5(raw_password.encode()).hexdigest() == stored
 
-    # FIX: 
+    # FIX: Comment above line, uncomment below.
     #from django.contrib.auth.hashers import check_password
     #ok = check_password(raw_password, stored)
 
