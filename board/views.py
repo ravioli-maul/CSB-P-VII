@@ -305,8 +305,9 @@ def set_profile_hidden(request, flamer_id):
 
 
 def register(request):
-    if request.session.get('user_id'):
+    if current_flamer(request):
         return redirect('index')
+    request.session.pop('user_id', None)
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
@@ -329,8 +330,9 @@ def register(request):
 
 
 def login_view(request):
-    if request.session.get('user_id'):
+    if current_flamer(request):
         return redirect('index')
+    request.session.pop('user_id', None)
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
