@@ -131,8 +131,9 @@ class Command(BaseCommand):
         Blaze.objects.all().delete()
 
         flamers = []
-        for username, raw_password, is_admin in FLAMERS:
+        for flamer_id, (username, raw_password, is_admin) in enumerate(FLAMERS, start=1):
             flamer = Flamer.objects.create(
+                id=flamer_id,
                 username=username,
                 password=hash_password(raw_password),
                 is_admin=is_admin,
