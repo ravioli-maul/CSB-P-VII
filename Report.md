@@ -11,7 +11,7 @@ python3 manage.py seed
 python3 manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/. Seeding creates accounts / passwords and primes the board with some initial discussions. Everything gets droppped and recreated every time seed runs, so modify the script code if you need to alter behavior or eg add persistent non-default user accounts. Alter seed.py for any desired changes. The initial provided accounts / passwords are: AdminFlamer / password, RegularFlamer / 123456, AnotherFlamer / abcdef, 4rthFlamer / asdfgh.
+Open http://127.0.0.1:8000/. Seeding creates accounts / passwords and primes the board with some initial discussions (Content courtesy of ChatGPT in 2023). Everything gets droppped and recreated every time seed runs, so modify the script code if you need to alter behavior or eg add persistent non-default user accounts. Alter seed.py for any desired changes. The initial provided accounts / passwords are: AdminFlamer / password, RegularFlamer / 123456, AnotherFlamer / abcdef, 4rthFlamer / asdfgh.
 The five flaws are in the backend and their matching fixes are described and commented out in the same files. After the password-hashing fix for FLAW 2 you must run `python3 manage.py seed` again or otherwise replace the stored hashes, because passwords in the database using old insecure hash will no longer match the new secure hash.
 
 FLAW 1:
@@ -22,7 +22,7 @@ This is an example of A01:2021 Broken Access Control. The profile page accepts a
 Fix is commented block:
 https://github.com/ravioli-maul/CSB-P-VII/blob/main/board/views.py#L170-L175
 
-Uncomment the lines. They load the caller from the session, redirect to login if the session is empty, and allow the write only if the target profile is the caller's or the caller is an admin. The check runs on the server, so changing the HTML form is not enough to bypass it. This fix should be enabled together with the FLAW 4 fix. FLAW 4 can overwrite `session['user_id']` from the query string before the check runs, which would make the FLAW 1 fix believe the caller is someone else. For testing the flaws, you could leave one enabled at a time. 
+Uncomment the lines. They load the caller from the session, redirect to login if the session is empty, and allow the write only if the target profile is the caller's or the caller is an admin. The check runs on the server, so changing the HTML form is not enough to bypass it. This fix should be enabled together with the FLAW 4 fix. FLAW 4 can overwrite `session['user_id']` from the query string before the check runs, which would make the FLAW 1 fix believe the caller is someone else. For testing the flaws, you should leave only one flaw enabled at a time. 
 
 FLAW 2:
 https://github.com/ravioli-maul/CSB-P-VII/blob/main/board/passwords.py#L4-L19
