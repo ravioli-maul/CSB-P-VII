@@ -3,17 +3,13 @@ from functools import wraps
 from django.contrib import messages
 from django.db import IntegrityError, connection
 from django.shortcuts import get_object_or_404, redirect, render
+from django.core.cache import cache
 
 from .models import Blaze, Fire, Flame, Flamer, Profile
 from .passwords import hash_password, password_ok
 
 
 def current_flamer(request):
-    # FLAW 4 (A07 Identification and Authentication Failures):
-    # Attacker can overrride user id by passing desired user_id in URL query string.
-    if request.GET.get('user_id'):
-        request.session['user_id'] = request.GET.get('user_id')
-    # FIX: comment out the above if statement. Accept only user_id from session.
     user_id = request.session.get('user_id')
 
     if not user_id:
@@ -336,14 +332,29 @@ def login_view(request):
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
+        # FLAW 4 (A07 Identification and Authentication Failures):
+        # No limit on failed login attempts.
+        # FIX FLAW 4: uncomment below to force cool-down after 5 failed attempts for 5 minutes.
+        #key = f'failed_count:{username}'
+        #count = cache.get(key, 0)
+        #if count >= 5:
+        #    messages.error(request, 'Too many failed login attempts. Please wait 5 minutes.')
+        #    return render(request, 'login.html')
+
         flamer = Flamer.objects.filter(username=username).first()
         if flamer and password_ok(password, flamer.password):
+            # FIX FLAW 4: delete failed login count on successful login.
+            #cache.delete(key)
+            #
             # FIX FLAW 2 updated 20261211:
             #if '$' not in flamer.password:
             #    flamer.password = hash_password(password)
             #    flamer.save(update_fields=['password'])
             request.session['user_id'] = flamer.id
             return redirect('index')
+        # FIX FLAW 4: increment failed login count on failed login.
+        #cache.set(key, count + 1, timeout=300)
+        #
         # FLAW 5 (A09 Security Logging and Monitoring Failures):
         # Failed login attempts are not logged.
         # FIX: uncomment below to enable logging.
