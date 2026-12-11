@@ -338,6 +338,10 @@ def login_view(request):
         password = request.POST.get('password', '')
         flamer = Flamer.objects.filter(username=username).first()
         if flamer and password_ok(password, flamer.password):
+            # FIX FLAW 2 updated 20261211:
+            #if '$' not in flamer.password:
+            #    flamer.password = hash_password(password)
+            #    flamer.save(update_fields=['password'])
             request.session['user_id'] = flamer.id
             return redirect('index')
         # FLAW 5 (A09 Security Logging and Monitoring Failures):

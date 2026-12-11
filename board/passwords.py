@@ -19,7 +19,12 @@ def password_ok(raw_password, stored):
     ok = hashlib.md5(raw_password.encode()).hexdigest() == stored
 
     # FIX: Comment above line, uncomment below.
+    # Updated 20261211 to accept both versions of hashes.
     #from django.contrib.auth.hashers import check_password
-    #ok = check_password(raw_password, stored)
+    #if '$' in stored:
+    #    ok = check_password(raw_password, stored)
+    #else:
+    #    ok = hashlib.md5(raw_password.encode()).hexdigest() == stored
+    
 
     return ok
